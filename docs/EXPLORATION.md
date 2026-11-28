@@ -1,0 +1,2 @@
+# Exploration development
+Separate experimental page explore.html. Procedural terrain, original generated grain texture, touch joystick, camera look, run and settings. No external model license verified yet; no character, buildings, vegetation models or third-person animation implemented. This is not a finished release.
