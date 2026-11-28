@@ -1,0 +1,1 @@
+export const profiles={low:{scale:2},medium:{scale:1.5},high:{scale:1},ultra:{scale:0.75}};export function readProfile(){try{const p=localStorage.getItem('ld-profile');return Object.hasOwn(profiles,p)?p:'low'}catch{return 'low'}} export function saveProfile(p){try{localStorage.setItem('ld-profile',p)}catch{}}
