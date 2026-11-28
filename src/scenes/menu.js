@@ -1,0 +1,1 @@
+export function menu(engine){const scene=new BABYLON.Scene(engine);scene.clearColor=new BABYLON.Color4(.035,.05,.04,1);new BABYLON.FreeCamera('menuCamera',new BABYLON.Vector3(0,0,-5),scene);return scene}
