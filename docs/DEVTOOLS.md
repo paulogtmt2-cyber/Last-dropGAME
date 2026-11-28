@@ -1,0 +1,2 @@
+# DevTools
+Open Diagnóstico técnico to inspect the latest 600 visible frames, boot duration and recent local errors. Export JSON manually. No automatic upload, microphone or recording. Audio, movement, collision and animation tests are pending gameplay implementation. GitHub Actions checks syntax and monitor calculations; it does not test GPU rendering.
