@@ -1,0 +1,1 @@
+export async function loadModel(scene,entry){if(!entry?.license||!entry?.path||! /\.(glb|gltf)$/i.test(entry.path))throw Error('Modelo sem registro ou formato inválido');const split=entry.path.lastIndexOf('/')+1;return BABYLON.SceneLoader.LoadAssetContainerAsync(entry.path.slice(0,split),entry.path.slice(split),scene)}
