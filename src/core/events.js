@@ -1,0 +1,1 @@
+export class Events { #bus=new EventTarget(); on(name,fn){const handler=e=>fn(e.detail);this.#bus.addEventListener(name,handler);return ()=>this.#bus.removeEventListener(name,handler)} emit(name,detail){this.#bus.dispatchEvent(new CustomEvent(name,{detail}))} }
