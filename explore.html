@@ -1,1 +1,82 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LAST DROP | Nova Aurora</title><link rel="stylesheet" href="src/ui/explore.css"></head><body><canvas id="view"></canvas><header><b>LAST DROP</b><small>NOVA AURORA / CLAREIRA RUBI</small><span id="status">Inicializando…</span></header><aside id="metrics"></aside><div id="stick" aria-label="Joystick"><div id="knob"></div></div><button id="run">CORRER</button><button id="settings">⚙</button><section id="panel" hidden><h2>Configurações</h2><label>Qualidade <select id="quality"><option value="2">Baixa</option><option value="1.5" selected>Média</option><option value="1">Alta</option></select></label><label>Sensibilidade <input id="sensitivity" type="range" min="0.3" max="2" step=".1" value="1"></label><button id="copy">Copiar diagnóstico</button><button id="close">Voltar</button><a href="devtools.html">Diagnóstico original</a></section><script type="module" src="src/scenes/explore.js"></script></body></html>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b100d">
+<title>LAST DROP | Nova Aurora</title>
+<link rel="icon" href="assets/ui/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="src/ui/explore.css?v=0.0.4">
+</head>
+<body>
+<canvas id="view" aria-label="Cena 3D da Clareira Rubi"></canvas>
+<div id="zoneMove" aria-hidden="true"></div>
+<div id="zoneLook" aria-hidden="true"></div>
+<div id="stickHint" aria-hidden="true"></div>
+<div id="stick" aria-hidden="true"><div id="knob"></div></div>
+
+<div id="hud" hidden>
+  <div class="mini"><canvas id="minimap" width="264" height="264" aria-label="Minimapa"></canvas></div>
+  <div class="place"><b id="regionName">CLAREIRA RUBI</b><small id="regionSub">NOVA AURORA</small></div>
+  <canvas id="compass" width="360" height="40" aria-label="Bússola"></canvas>
+  <div class="top-right">
+    <span id="metrics" hidden></span>
+    <button id="btnMap" class="round" aria-label="Mapa (M)">🗺</button>
+    <button id="btnBag" class="round" aria-label="Mochila (I)">🎒<i id="bagBadge" hidden>0</i></button>
+    <button id="settings" class="round" aria-label="Configurações">⚙</button>
+  </div>
+  <div class="bars" aria-label="Vida e energia">
+    <div class="bar2"><span>VIDA</span><div><i id="healthBar"></i></div></div>
+    <div class="bar2"><span>ENERGIA</span><div><i id="energyBar"></i></div></div>
+  </div>
+  <button id="destInfo" hidden></button>
+  <button id="prompt" hidden></button>
+  <p id="notice"></p>
+  <button id="btnJump" class="act" aria-label="Pular">PULAR</button>
+  <button id="btnCrouch" class="act" aria-label="Agachar">AGACHAR</button>
+  <button id="btnRun" class="act" aria-label="Correr">CORRER</button>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<section id="loading" aria-live="polite">
+  <div class="load-inner">
+    <img src="assets/ui/logo-emblem.svg" alt="" width="84" height="84">
+    <h1>LAST DROP</h1>
+    <p class="sub">NOVA AURORA · CLAREIRA RUBI</p>
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="loadBar"></i></div>
+    <p class="row"><span id="loadText">Iniciando…</span><span id="loadPct">0%</span></p>
+    <p id="loadError" hidden></p>
+  </div>
+</section>
+
+<section id="pause" class="modal" hidden>
+  <div class="card"><h2>Pausa</h2>
+    <div class="menu">
+      <button id="pResume" class="primary">Continuar</button><button id="pBag">Mochila</button><button id="pMap">Mapa</button><button id="pProfile">Perfil e conquistas</button><button id="pSettings">Configurações</button><button id="pLobby">Sair para o lobby</button>
+    </div>
+    <p class="hint">A partida fica pausada enquanto este menu está aberto.</p></div>
+</section>
+<section id="panel" class="modal" hidden>
+  <div class="card"><h2>Configurações</h2><div id="settingsHost"></div><p id="qualityInfo" class="hint"></p>
+    <div class="buttons"><button id="copy">Copiar diagnóstico</button><button id="close" class="primary">Voltar</button></div>
+    <p class="links"><a href="devtools.html">Diagnóstico original</a></p></div>
+</section>
+<section id="profileModal" class="modal" hidden>
+  <div class="card"><h2>Perfil</h2><div id="profileHost"></div><div class="buttons"><button id="profileClose" class="primary">Voltar</button></div></div>
+</section>
+<section id="bag" class="modal" hidden>
+  <div class="card"><h2>Mochila</h2><p class="hint" id="bagInfo"></p><div id="bagGrid" class="grid"></div><p class="hint" id="bagDesc">Toque em um item para usar.</p>
+    <div class="buttons"><button id="bagClose" class="primary">Fechar</button></div></div>
+</section>
+<section id="map" class="modal" hidden>
+  <div class="card wide"><h2>Nova Aurora · 2.000 × 2.000 m</h2><canvas id="bigmap" width="640" height="640"></canvas>
+    <div class="mapbar"><button id="mapIn" aria-label="Aproximar">＋</button><button id="mapOut" aria-label="Afastar">－</button><button id="mapFit">Ilha toda</button><button id="mapMe">Minha posição</button><button id="mapClear">Limpar destino</button></div>
+    <p class="hint" id="mapInfo"></p>
+    <p class="hint">Arraste para mover, pince ou use a roda para zoom, toque para marcar destino. Regiões tracejadas ainda não foram construídas; só o Vale Rubi (Clareira) é jogável. Rio e estrada dentro da Clareira vêm do terreno 3D.</p>
+    <div class="buttons"><button id="mapClose" class="primary">Fechar</button></div></div>
+</section>
+
+<script type="module" src="src/scenes/explore.js?v=0.0.4"></script>
+</body>
+</html>
