@@ -17,9 +17,9 @@ export function paintLeafCluster(ctx, size, seed, hueBase = 105) {
       ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rng() * Math.PI, 0, Math.PI * 2); ctx.fill();
     }
   };
-  draw(120, 11, 20, 1.15); // camada interna escura
-  draw(150, 20, 31, 1);
-  draw(90, 29, 42, 0.9); // luzes
+  draw(120, 22, 32, 1.15); // camada interna escura
+  draw(150, 32, 45, 1);
+  draw(90, 43, 57, 0.9); // luzes
 }
 
 /** Ramo de conífera: haste central + agulhas. */
@@ -31,7 +31,7 @@ export function paintFrond(ctx, size, seed) {
   ctx.beginPath(); ctx.moveTo(size / 2, size); ctx.lineTo(size / 2, size * 0.04); ctx.stroke();
   for (let k = 0; k < 150; k++) {
     const t = rng(), y = size * (0.97 - t * 0.9), side = rng() < 0.5 ? -1 : 1, len = size * (0.46 - t * 0.3) * (0.55 + rng() * 0.45);
-    ctx.strokeStyle = hsl(128 + rng() * 14, 34 + rng() * 14, 15 + rng() * 14);
+    ctx.strokeStyle = hsl(128 + rng() * 14, 34 + rng() * 14, 28 + rng() * 18);
     ctx.lineWidth = size * (0.006 + rng() * 0.006);
     ctx.beginPath(); ctx.moveTo(size / 2, y); ctx.lineTo(size / 2 + side * len, y - len * (0.25 + rng() * 0.25)); ctx.stroke();
   }
@@ -45,7 +45,7 @@ export function paintGrassBlades(ctx, size, seed, flowers = false) {
   for (let b = 0; b < 46; b++) {
     const x0 = size * (0.1 + rng() * 0.8), h = size * (0.45 + rng() * 0.5), lean = (rng() - 0.5) * size * 0.4;
     const g = ctx.createLinearGradient(0, size, 0, size - h);
-    g.addColorStop(0, hsl(95, 45, 16)); g.addColorStop(0.6, hsl(88 + rng() * 14, 50, 30)); g.addColorStop(1, hsl(62 + rng() * 20, 55, 46));
+    g.addColorStop(0, hsl(100, 43, 28)); g.addColorStop(0.6, hsl(94 + rng() * 14, 50, 43)); g.addColorStop(1, hsl(76 + rng() * 20, 55, 56));
     ctx.strokeStyle = g; ctx.lineWidth = size * (0.012 + rng() * 0.016);
     ctx.beginPath(); ctx.moveTo(x0, size); ctx.quadraticCurveTo(x0 + lean * 0.3, size - h * 0.6, x0 + lean, size - h); ctx.stroke();
   }
@@ -121,14 +121,14 @@ export function waterNormalPixels(size) {
 /** Degradê do domo do céu (topo do canvas = zênite). */
 export function paintSky(ctx, w, h) {
   const g = ctx.createLinearGradient(0, 0, 0, h);
-  g.addColorStop(0, '#2c5f9e'); g.addColorStop(0.28, '#5b8fc4'); g.addColorStop(0.46, '#a8c8df'); g.addColorStop(0.5, '#cfe0e8'); g.addColorStop(0.58, '#cfe0e8'); g.addColorStop(1, '#b7cdd6');
+  g.addColorStop(0, '#2789dc'); g.addColorStop(0.28, '#69b6ee'); g.addColorStop(0.46, '#b8e2fa'); g.addColorStop(0.5, '#e0f1fa'); g.addColorStop(0.58, '#e0f1fa'); g.addColorStop(1, '#b7cdd6');
   ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
   // nuvens suaves nas faixas altas do céu
   const rng = mulberry32(77);
   for (let i = 0; i < 38; i++) {
     const x = rng() * w, y = h * (0.18 + rng() * 0.26), rx = w * (0.04 + rng() * 0.08), ry = rx * (0.22 + rng() * 0.12);
     const rg = ctx.createRadialGradient(x, y, 0, x, y, rx);
-    rg.addColorStop(0, 'rgba(255,255,255,0.42)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+    rg.addColorStop(0, 'rgba(255,255,255,0.72)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = rg; ctx.save(); ctx.translate(x, y); ctx.scale(1, ry / rx); ctx.translate(-x, -y); ctx.beginPath(); ctx.arc(x, y, rx, 0, Math.PI * 2); ctx.fill(); ctx.restore();
   }
 }
@@ -154,7 +154,7 @@ export async function bakeTerrainColor(field, surf, texSize, onProgress) {
       const rock = sampleChannel(field, surf.rock, x, z), bank = sampleChannel(field, surf.bank, x, z), ao = sampleChannel(field, surf.ao, x, z);
       const n1 = valueNoise(x * 1.7, z * 1.7, 3), n2 = valueNoise(x * 8.5, z * 8.5, 5), n3 = valueNoise(x * 31, z * 31, 9);
       const mott = 0.8 + 0.34 * n1 + 0.2 * (n2 - 0.5) + 0.12 * (n3 - 0.5);
-      let r = lerp(0.44, 0.19, lush) * mott, g = lerp(0.45, 0.36, lush) * mott, b = lerp(0.2, 0.09, lush) * mott;
+      let r = lerp(0.40, 0.25, lush) * mott, g = lerp(0.58, 0.53, lush) * mott, b = lerp(0.24, 0.16, lush) * mott;
       const mix = (cr, cg, cb, w) => { r = lerp(r, cr, w); g = lerp(g, cg, w); b = lerp(b, cb, w); };
       mix(0.4 * (0.9 + 0.2 * n2), 0.33 * (0.9 + 0.2 * n2), 0.24, bank * 0.75);
       mix(0.48 * (0.82 + 0.3 * n2), 0.36 * (0.82 + 0.3 * n2), 0.23 * (0.85 + 0.25 * n2), dirt);
@@ -163,7 +163,7 @@ export async function bakeTerrainColor(field, surf, texSize, onProgress) {
       if (z > WORLD.riverZMin - 12 && z < WORLD.riverZMax + 12) mix(0.16, 0.19, 0.16, 1 - smoothstep(2.2, 4.8, dr));
       // relevo falso: derivada da altura na direção do sol
       const hx = field.sample(x + 0.35, z + 0.35 * (sunZ / Math.abs(sunX))) - field.sample(x - 0.35, z - 0.35 * (sunZ / Math.abs(sunX)));
-      const shade = clamp(ao * (1 - hx * 0.55) * (0.94 + 0.12 * n3), 0.55, 1.25);
+      const shade = clamp(ao * (1 - hx * 0.55) * (0.98 + 0.08 * n3), 0.72, 1.18);
       out[k] = clamp(r * shade * 255, 0, 255); out[k + 1] = clamp(g * shade * 255, 0, 255); out[k + 2] = clamp(b * shade * 255, 0, 255); out[k + 3] = 255;
     }
     if (py % 48 === 47) { if (onProgress) onProgress((py + 1) / H); await yieldFrame(); }
