@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [last-drop-v0.0.4-completo.zip]
+    paths: ['last-drop-v0.0.4-completo*.zip', '.github/workflows/import-v004.yml']
 permissions:
   contents: write
 concurrency:
@@ -17,6 +17,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validar pacote
         run: |
+          if [ ! -f last-drop-v0.0.4-completo.zip ]; then
+            cp 'last-drop-v0.0.4-completo(1).zip' last-drop-v0.0.4-completo.zip
+          fi
           echo 'b4a19d0e635c95e421fdf29b92a7a8fca9ea2dd8303d4e85d09b92c84680d1e6  last-drop-v0.0.4-completo.zip' | sha256sum -c -
       - name: Preparar branch de integracao
         run: |
@@ -33,7 +36,7 @@ jobs:
                       raise ValueError(entry.filename)
               archive.extractall(root)
           PY
-          rm last-drop-v0.0.4-completo.zip
+          rm -f last-drop-v0.0.4-completo.zip 'last-drop-v0.0.4-completo(1).zip'
       - uses: actions/setup-node@v4
         with:
           node-version: 22
