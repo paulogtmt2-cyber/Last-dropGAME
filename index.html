@@ -1,1 +1,67 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LAST DROP</title><link rel="stylesheet" href="src/ui/style.css?v=0.0.2.1"></head><body><canvas id="view" aria-hidden="true"></canvas><main><header>LAST DROP <small>DESENVOLVIMENTO / 0.0.2.1</small></header><section class="hero"><p class="eyebrow">NOVA AURORA / PROJETO ORIGINAL</p><h1>LAST<br>DROP<span>.</span></h1><p>Uma ilha. Um novo começo.</p><p id="status" role="status">Inicializando motor gráfico…</p><progress id="progress" max="3" value="0"></progress><div class="actions"><button id="diag">Diagnóstico técnico</button><a href="tests/capacidades.html">Teste de compatibilidade</a></div><label>Perfil gráfico <select id="profile"><option value="low">Baixo</option><option value="medium">Médio</option><option value="high">Alto</option><option value="ultra">Ultra</option></select></label><p class="note">Fundação técnica • Mapa e personagem ainda não disponíveis.</p></section><section id="panel" hidden><h2>LAST DROP DevTools</h2><p>Monitoramento local • últimos 600 quadros visíveis</p><pre id="report"></pre><button id="copy">Copiar relatório</button><button id="export">Exportar JSON</button><p id="feedback" role="status"></p></section><footer>4 km² planejados / 18 regiões / Fase 0</footer></main><script type="module" src="src/main.js?v=0.0.2.1"></script></body></html>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b100d">
+<title>LAST DROP</title>
+<link rel="icon" href="assets/ui/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="src/ui/lobby.css?v=0.0.4">
+</head>
+<body>
+<canvas id="view" aria-label="Cenário 3D do lobby"></canvas>
+<div class="vignette"></div>
+
+<main id="lobby" hidden>
+  <header class="profile">
+    <canvas class="avatar" id="avatar" width="96" height="96" aria-hidden="true"></canvas>
+    <div class="who">
+      <input id="pname" maxlength="16" aria-label="Nome do jogador" autocomplete="off">
+      <div class="lvl"><span id="plevel">Nível 1</span><div class="xp"><i id="pxp"></i></div></div>
+    </div>
+  </header>
+  <div class="brandbar"><img src="assets/ui/logo-emblem.svg" alt="" width="34" height="34"><b>LAST DROP</b><small>v0.0.4</small></div>
+
+  <nav class="side" aria-label="Menu">
+    <button data-open="profile">PERFIL</button>
+    <button data-open="char">PERSONAGEM</button>
+    <button data-open="modes">MODOS DE JOGO</button>
+    <button data-open="friends">AMIGOS</button>
+    <button data-open="map">MAPA</button>
+    <button data-open="settings">CONFIGURAÇÕES</button>
+    <a href="devtools.html">DIAGNÓSTICO</a>
+  </nav>
+
+  <section class="stage-note" id="stageNote"></section>
+  <button id="play" class="play">JOGAR<small id="playSub">EXPLORAÇÃO LIVRE · CLAREIRA RUBI</small></button>
+  <p class="foot">Orçamento zero · Babylon.js · identidade original</p>
+
+  <aside class="drawer" id="drawer" hidden>
+    <button class="x" id="drawerClose" aria-label="Fechar">✕</button>
+    <div id="dChar" hidden><h2>Personagem</h2><div id="charList" class="chips"></div><h3>Roupas</h3><div id="outfitList" class="chips"></div><p id="charNote" class="hint"></p></div>
+    <div id="dProfile" hidden><h2>Perfil</h2><div id="profileHost"></div></div>
+    <div id="dModes" hidden><h2>Modos de jogo</h2><div id="modeList" class="mlist"></div></div>
+    <div id="dFriends" hidden><h2>Amigos</h2><p class="hint" id="friendsNote"></p>
+      <p class="hint">Seu ID: <b id="myId"></b></p>
+      <div class="frow"><input id="fId" placeholder="LD-XXXXXX" maxlength="9" autocomplete="off"><input id="fNick" placeholder="Apelido (opcional)" maxlength="16" autocomplete="off"><button id="fAdd" class="chip on" type="button">Adicionar</button></div>
+      <p class="hint" id="fMsg"></p><ul id="fList" class="flist"></ul></div>
+    <div id="dMap" hidden><h2>Nova Aurora · 2.000 × 2.000 m</h2><canvas id="bigmap" width="560" height="560"></canvas>
+      <div class="mapbar"><button id="mapIn" class="chip" aria-label="Aproximar">＋</button><button id="mapOut" class="chip" aria-label="Afastar">－</button><button id="mapFit" class="chip">Ilha toda</button><button id="mapClear" class="chip">Limpar destino</button></div>
+      <p class="hint" id="mapInfo"></p><p class="hint">Arraste, pince ou use a roda para zoom; toque para marcar o destino (vale também no jogo). Regiões tracejadas ainda não foram construídas. A posição em tempo real aparece no mapa dentro da partida.</p></div>
+    <div id="dSettings" hidden><h2>Configurações</h2><div id="settingsHost"></div></div>
+  </aside>
+</main>
+
+<button id="gate" class="gate" hidden><img src="assets/ui/logo-emblem.svg" alt="" width="96" height="96"><span class="t">LAST DROP</span><span class="s">TOQUE PARA ENTRAR</span></button>
+
+<section id="loading" aria-live="polite">
+  <div class="load-inner">
+    <img src="assets/ui/logo-emblem.svg" alt="" width="84" height="84"><h1>LAST DROP</h1><p class="sub">NOVA AURORA</p>
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="loadBar"></i></div>
+    <p class="row"><span id="loadText">Iniciando…</span><span id="loadPct">0%</span></p><p id="loadError" hidden></p>
+  </div>
+</section>
+<div id="fade" class="fade"></div>
+<script type="module" src="src/scenes/lobby.js?v=0.0.4"></script>
+</body>
+</html>

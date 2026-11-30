@@ -1,1 +1,1 @@
-{"name":"last-drop","private":true,"type":"module","scripts":{"test":"node tests/monitor.test.mjs"}}
+{"name":"last-drop","private":true,"type":"module","scripts":{"test":"node tests/monitor.test.mjs && node tests/game.test.mjs && node tests/game2.test.mjs"}}

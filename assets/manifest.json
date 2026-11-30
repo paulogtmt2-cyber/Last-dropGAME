@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "_comment": "Registro de recursos externos. Só entra em 'assets' o que tem origem, licença, data de conferência, tamanho e status. Especificações exatas de cada pendência: docs/EXTERNAL_ASSETS.md. Nenhum recurso externo está registrado nesta versão.",
+  "assets": [],
+  "pending": [
+    {
+      "id": "character-main",
+      "kind": "character",
+      "spec": "docs/EXTERNAL_ASSETS.md#1",
+      "description": "Humano semirrealista GLB: idle, walk, run, jump, crouch, land"
+    },
+    {
+      "id": "character-alt-01",
+      "kind": "character",
+      "spec": "docs/EXTERNAL_ASSETS.md#2",
+      "description": "Segundo personagem (opcional) para seleção no lobby"
+    },
+    {
+      "id": "building-cottage-stone",
+      "kind": "building",
+      "spec": "docs/EXTERNAL_ASSETS.md#3",
+      "description": "Casa térrea de pedra com interior mobiliado e porta"
+    },
+    {
+      "id": "building-townhouse",
+      "kind": "building",
+      "spec": "docs/EXTERNAL_ASSETS.md#4",
+      "description": "Sobrado com escada, janelas e telhado"
+    },
+    {
+      "id": "building-barn",
+      "kind": "building",
+      "spec": "docs/EXTERNAL_ASSETS.md#5",
+      "description": "Celeiro / casa de fazenda"
+    },
+    {
+      "id": "building-shop",
+      "kind": "building",
+      "spec": "docs/EXTERNAL_ASSETS.md#6",
+      "description": "Construção comercial pequena"
+    },
+    {
+      "id": "building-warehouse",
+      "kind": "building",
+      "spec": "docs/EXTERNAL_ASSETS.md#7",
+      "description": "Galpão"
+    },
+    {
+      "id": "props-furniture",
+      "kind": "prop",
+      "spec": "docs/EXTERNAL_ASSETS.md#8",
+      "description": "Móveis e decoração de interiores"
+    },
+    {
+      "id": "vegetation-trees",
+      "kind": "vegetation",
+      "spec": "docs/EXTERNAL_ASSETS.md#9",
+      "description": "Árvores e arbustos GLB (substituem os procedurais)"
+    },
+    {
+      "id": "rocks-pack",
+      "kind": "prop",
+      "spec": "docs/EXTERNAL_ASSETS.md#10",
+      "description": "Rochas e penhascos GLB"
+    },
+    {
+      "id": "textures-pbr-sets",
+      "kind": "texture",
+      "spec": "docs/EXTERNAL_ASSETS.md#11",
+      "description": "Conjuntos PBR: grass, dirt, rock, bark, wood, concrete"
+    },
+    {
+      "id": "prop-stone-bridge",
+      "kind": "prop",
+      "spec": "docs/EXTERNAL_ASSETS.md#12",
+      "description": "Ponte de pedra para o vau do rio"
+    }
+  ]
+}
