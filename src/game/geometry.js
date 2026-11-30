@@ -102,6 +102,29 @@ export function quad(g, center, right, up, normalFn, color) {
   g.tri(ids[0], ids[1], ids[2]); g.tri(ids[0], ids[2], ids[3]);
 }
 
+
+// Organic, closed canopy surface: asymmetric silhouette and smooth radial normals.
+// Uses opaque vertex colors rather than intersecting alpha cards.
+function canopyLobe(g, center, radius, rng, color, rings = 5, sides = 8) {
+  const first = g.vertexCount, phase = rng() * Math.PI * 2;
+  for (let j = 0; j <= rings; j++) {
+    const phi = Math.PI * j / rings, y = Math.cos(phi), s = Math.sin(phi);
+    for (let k = 0; k <= sides; k++) {
+      const a = 2 * Math.PI * k / sides, x = s * Math.cos(a), z = s * Math.sin(a);
+      const irregular = 1 + 0.12 * Math.sin(a * 3 + phase) * s + 0.07 * Math.cos(phi * 5 + a * 2 + phase) * s;
+      const pos = [center[0] + x * radius[0] * irregular, center[1] + y * radius[1] * irregular, center[2] + z * radius[2] * irregular];
+      const n = norm([x / radius[0], y / radius[1], z / radius[2]]);
+      const shade = 0.84 + 0.16 * (y + 1) / 2 + 0.035 * Math.sin(a * 3 + phase) * s;
+      g.vert(pos, n, [k / sides, j / rings], [color[0] * shade, color[1] * shade, color[2] * shade, 1]);
+    }
+  }
+  for (let j = 0; j < rings; j++) for (let k = 0; k < sides; k++) {
+    const a = first + j * (sides + 1) + k, b = a + sides + 1;
+    if (j !== 0) g.tri(a, b, a + 1);
+    if (j !== rings - 1) g.tri(a + 1, b, b + 1);
+  }
+}
+
 function crownNormal(center, up = 0.45) {
   return (p) => norm(add(norm(sub(p, center)), [0, up, 0]));
 }
@@ -135,22 +158,12 @@ export function buildBroadleaf(seed) {
   }
 
   const leaves = new Geo();
-  const clusters = 40;
-  for (let c = 0; c < clusters; c++) {
-    let p;
-    if (c < tips.length * 3) p = add(tips[c % tips.length], [(rng() - 0.5) * 1.6, 0.3 + rng() * 0.9, (rng() - 0.5) * 1.6]);
-    else {
-      const th = rng() * Math.PI * 2, ph = Math.acos(2 * rng() - 1), rr = crownR * Math.cbrt(rng());
-      p = add(crownC, [Math.sin(ph) * Math.cos(th) * rr, Math.cos(ph) * rr * 0.72, Math.sin(ph) * Math.sin(th) * rr]);
-    }
-    const size = 1.15 + rng() * 0.9, yaw = rng() * Math.PI;
-    const inner = clamp(len(sub(p, crownC)) / (crownR * 1.2), 0, 1);
-    const tint = 0.72 + 0.28 * inner + (rng() - 0.5) * 0.18;
-    const col = [tint * (0.95 + rng() * 0.1), tint, tint * (0.85 + rng() * 0.12), 1];
-    const nf = crownNormal(crownC, 0.5);
-    quad(leaves, p, [Math.cos(yaw) * size, 0, Math.sin(yaw) * size], [0, size * 0.85, 0], nf, col);
-    quad(leaves, p, [-Math.sin(yaw) * size, 0, Math.cos(yaw) * size], [0, size * 0.85, 0], nf, col);
-    quad(leaves, p, [Math.cos(yaw + 0.8) * size, 0, Math.sin(yaw + 0.8) * size], [Math.sin(yaw) * size * 0.3, 0.05, Math.cos(yaw) * size * 0.3], nf, col);
+  canopyLobe(leaves, crownC, [crownR * .78, crownR * .74, crownR * .78], rng, [.42,.73,.25]);
+  for (let i = 0; i < 6; i++) {
+    const angle = i * Math.PI / 3 + rng() * .35;
+    const center = add(crownC, [Math.cos(angle) * crownR * .59, (rng() - .5) * crownR * .55, Math.sin(angle) * crownR * .59]);
+    const s = crownR * (.51 + rng() * .13);
+    canopyLobe(leaves, center, [s, s * (.78 + rng() * .27), s], rng, [.34 + rng()*.12, .59 + rng()*.13, .17 + rng()*.08]);
   }
   return { wood: wood.finalize(), leaves: leaves.finalize(), height: trunkH + crownR * 1.4, trunkRadius: r0 };
 }
@@ -184,13 +197,10 @@ export function buildConifer(seed) {
 /** Arbusto baixo: só folhagem. */
 export function buildBush(seed) {
   const rng = mulberry32(seed);
-  const g = new Geo(), c0 = [0, 0.55, 0], R = 0.95 + rng() * 0.4;
-  for (let c = 0; c < 16; c++) {
-    const th = rng() * Math.PI * 2, rr = R * Math.sqrt(rng()), y = 0.25 + rng() * 0.85;
-    const p = [Math.cos(th) * rr, y, Math.sin(th) * rr], s = 0.55 + rng() * 0.45, yaw = rng() * Math.PI;
-    const t = 0.7 + 0.3 * (y / 1.1), col = [t, t, t * 0.9, 1], nf = crownNormal(c0, 0.6);
-    quad(g, p, [Math.cos(yaw) * s, 0, Math.sin(yaw) * s], [0, s * 0.8, 0], nf, col);
-    quad(g, p, [-Math.sin(yaw) * s, 0, Math.cos(yaw) * s], [0, s * 0.8, 0], nf, col);
+  const g = new Geo(), R = .85 + rng() * .3;
+  for (let i = 0; i < 5; i++) {
+    const a = i * Math.PI * 2 / 5, s = R * (.58 + rng() * .17);
+    canopyLobe(g, [Math.cos(a)*R*.43, .5+rng()*.22, Math.sin(a)*R*.43], [s,s*.8,s], rng, [.30+rng()*.10,.58+rng()*.12,.19+rng()*.06],4,7);
   }
   return { leaves: g.finalize(), height: 1.3 };
 }
