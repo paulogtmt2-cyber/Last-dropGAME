@@ -79,7 +79,7 @@ export async function buildWorld({ B, engine, quality, onProgress = () => {}, lo
     ip.exposure = 1.15; ip.contrast = 1.12;
   });
   const hemi = new B.HemisphericLight('sky', new B.Vector3(0, 1, 0), scene);
-  hemi.intensity = 0.62; hemi.diffuse = new B.Color3(0.82, 0.9, 1); hemi.groundColor = new B.Color3(0.36, 0.32, 0.24); hemi.specular = B.Color3.Black();
+  hemi.intensity = 0.85; hemi.diffuse = new B.Color3(0.82, 0.9, 1); hemi.groundColor = new B.Color3(0.36, 0.32, 0.24); hemi.specular = B.Color3.Black();
   const sunDir = new B.Vector3(-0.55, -0.62, 0.42).normalize();
   const sun = new B.DirectionalLight('sun', sunDir, scene);
   sun.intensity = 1.35; sun.diffuse = new B.Color3(1, 0.93, 0.8); sun.specular = new B.Color3(0.35, 0.33, 0.28);
@@ -138,8 +138,8 @@ export async function buildWorld({ B, engine, quality, onProgress = () => {}, lo
   const rockTex = makeTexture(B, scene, 'rockTex', 256, (c, s) => P.paintRock(c, s, 6));
   const cutout = (name, tex, spec = 0) => {
     const m = new B.StandardMaterial(name, scene);
-    m.diffuseTexture = tex; m.transparencyMode = B.Material.MATERIAL_ALPHATEST; m.alphaCutOff = 0.42;
-    m.backFaceCulling = false; m.twoSidedLighting = true; m.specularColor = new B.Color3(spec, spec, spec);
+    m.diffuseTexture = tex; m.useAlphaFromDiffuseTexture = true; m.transparencyMode = B.Material.MATERIAL_ALPHATEST; m.alphaCutOff = 0.42;
+    m.backFaceCulling = false; m.twoSidedLighting = true; m.emissiveColor = new B.Color3(0.035, 0.045, 0.025); m.specularColor = new B.Color3(spec, spec, spec);
     return m;
   };
   const solid = (name, tex, spec = 0) => { const m = new B.StandardMaterial(name, scene); m.diffuseTexture = tex; m.specularColor = new B.Color3(spec, spec, spec); return m; };
