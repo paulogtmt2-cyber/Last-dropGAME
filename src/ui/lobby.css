@@ -49,3 +49,15 @@ label{display:block;margin:12px 0 0}label.check{display:flex;gap:10px;align-item
 .pcard h3{margin:16px 0 8px;color:var(--muted);font:700 10px system-ui;letter-spacing:.2em}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{padding:8px;border:1px solid var(--line);border-radius:10px;text-align:center}.stat b{display:block;color:var(--gold-hi)}.stat small{font-size:10px;color:var(--muted)}
 .ach,.hist{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}.ach li{padding:8px 10px;border:1px solid rgba(255,255,255,.1);border-radius:8px;opacity:.55}.ach li.on{opacity:1;border-color:var(--gold)}.ach b{display:block;font-size:13px}.ach small,.hist li{font-size:12px;color:var(--muted)}
 .chip.swatch{width:30px;height:30px;padding:0;border-radius:50%}
+
+/* v0.0.5 visual pass — compact landscape lobby, preserve all interactive controls */
+@media (orientation:landscape) and (max-height:520px){
+  .profile{top:calc(10px + var(--safe-t));left:calc(12px + var(--safe-l));padding:6px 10px;border-radius:10px;gap:8px}
+  .avatar{width:34px;height:34px}.who input{width:126px;font-size:13px}.lvl{margin-top:3px}
+  .brandbar{top:calc(12px + var(--safe-t));right:calc(12px + var(--safe-r))}
+  .side{top:calc(78px + var(--safe-t));bottom:auto;left:calc(12px + var(--safe-l));right:auto;transform:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(250px,36vw);gap:5px;animation-name:slideL}
+  .side button,.side a{padding:8px 9px;font-size:10px;letter-spacing:.06em;border-radius:7px;min-height:32px;overflow-wrap:anywhere}
+  .play{left:auto;right:calc(14px + var(--safe-r));bottom:calc(14px + var(--safe-b));width:min(300px,42vw);padding:10px 16px;font:800 22px system-ui;letter-spacing:.12em;border-radius:8px}
+  .play small{font-size:9px;letter-spacing:.06em}.vignette{background:linear-gradient(90deg,rgba(5,12,16,.6),transparent 48%),linear-gradient(0deg,rgba(0,0,0,.30),transparent 35%)}
+}
+@media (orientation:landscape) and (max-height:330px){.side{top:auto;bottom:calc(10px + var(--safe-b));grid-template-columns:repeat(3,minmax(0,1fr));width:min(340px,52vw)}.side button,.side a{padding:5px 7px;min-height:29px}.play{width:min(250px,37vw)}}
