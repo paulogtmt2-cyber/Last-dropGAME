@@ -34,7 +34,9 @@ jobs:
                   target = (root / entry.filename).resolve()
                   if not target.is_relative_to(root) or '.git' in target.relative_to(root).parts or S_ISLNK(entry.external_attr >> 16):
                       raise ValueError(entry.filename)
-              archive.extractall(root)
+                  if target == root or '.github' in target.relative_to(root).parts:
+                      continue
+                  archive.extract(entry, root)
           PY
           rm -f last-drop-v0.0.4-completo.zip 'last-drop-v0.0.4-completo(1).zip'
       - uses: actions/setup-node@v4
