@@ -70,19 +70,19 @@ export async function buildWorld({ B, engine, quality, onProgress = () => {}, lo
   const obstacles = new ObstacleHash(4);
 
   // ---------- atmosfera, luzes, tonalidade ----------
-  const fogColor = new B.Color3(0.78, 0.86, 0.9);
+  const fogColor = new B.Color3(0.69, 0.83, 0.93);
   scene.clearColor = new B.Color4(fogColor.r, fogColor.g, fogColor.b, 1);
   scene.fogMode = B.Scene.FOGMODE_LINEAR; scene.fogColor = fogColor; scene.fogStart = 35;
   safe('tonemap', () => {
     const ip = scene.imageProcessingConfiguration;
     ip.toneMappingEnabled = true; ip.toneMappingType = B.ImageProcessingConfiguration.TONEMAPPING_ACES;
-    ip.exposure = 1.15; ip.contrast = 1.12;
+    ip.exposure = 1.12; ip.contrast = 1.02;
   });
   const hemi = new B.HemisphericLight('sky', new B.Vector3(0, 1, 0), scene);
-  hemi.intensity = 0.85; hemi.diffuse = new B.Color3(0.82, 0.9, 1); hemi.groundColor = new B.Color3(0.36, 0.32, 0.24); hemi.specular = B.Color3.Black();
+  hemi.intensity = 0.95; hemi.diffuse = new B.Color3(0.82, 0.9, 1); hemi.groundColor = new B.Color3(0.50, 0.49, 0.39); hemi.specular = B.Color3.Black();
   const sunDir = new B.Vector3(-0.55, -0.62, 0.42).normalize();
   const sun = new B.DirectionalLight('sun', sunDir, scene);
-  sun.intensity = 1.35; sun.diffuse = new B.Color3(1, 0.93, 0.8); sun.specular = new B.Color3(0.35, 0.33, 0.28);
+  sun.intensity = 1.18; sun.diffuse = new B.Color3(1, 0.93, 0.8); sun.specular = new B.Color3(0.35, 0.33, 0.28);
   sun.autoUpdateExtends = false; sun.shadowMinZ = 1; sun.shadowMaxZ = 150;
 
   // ---------- terreno ----------
@@ -138,13 +138,14 @@ export async function buildWorld({ B, engine, quality, onProgress = () => {}, lo
   const rockTex = makeTexture(B, scene, 'rockTex', 256, (c, s) => P.paintRock(c, s, 6));
   const cutout = (name, tex, spec = 0) => {
     const m = new B.StandardMaterial(name, scene);
-    m.diffuseTexture = tex; m.useAlphaFromDiffuseTexture = true; m.transparencyMode = B.Material.MATERIAL_ALPHATEST; m.alphaCutOff = 0.42;
+    m.diffuseTexture = tex; m.useAlphaFromDiffuseTexture = true; m.opacityTexture = tex; m.transparencyMode = B.Material.MATERIAL_ALPHATEST; m.alphaCutOff = 0.42;
     m.backFaceCulling = false; m.twoSidedLighting = true; m.emissiveColor = new B.Color3(0.035, 0.045, 0.025); m.specularColor = new B.Color3(spec, spec, spec);
     return m;
   };
   const solid = (name, tex, spec = 0) => { const m = new B.StandardMaterial(name, scene); m.diffuseTexture = tex; m.specularColor = new B.Color3(spec, spec, spec); return m; };
+  const canopy = (name) => { const m = new B.StandardMaterial(name, scene); m.diffuseColor = B.Color3.White(); m.specularColor = B.Color3.Black(); m.emissiveColor = new B.Color3(.035,.045,.025); m.backFaceCulling = false; return m; };
   const mats = {
-    leaf: cutout('leafMat', leafTex), bush: cutout('bushMat', bushTex), frond: cutout('frondMat', frondTex),
+    leaf: canopy('leafMat'), bush: canopy('bushMat'), frond: cutout('frondMat', frondTex),
     grass: cutout('grassMat', grassTex), flower: cutout('flowerMat', flowerTex), bark: solid('barkMat', barkTex), rock: solid('rockMat', rockTex, 0.05),
   };
   // texturas PBR licenciadas (quando registradas) substituem as procedurais de casca e rocha
