@@ -12,7 +12,7 @@ concurrency:
 jobs:
   importar:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - name: Validar pacote
@@ -46,3 +46,17 @@ jobs:
           git add -A
           git commit -m "Import LAST DROP v0.0.4 tested package"
           git push origin release/v0.0.4
+      - name: Instalar navegador de teste
+        run: npm install --no-save playwright@1.49.1 pngjs@7.0.0 && npx playwright install --with-deps chromium
+      - name: Executar teste real de navegador
+        run: |
+          python3 -m http.server 8080 > /tmp/lastdrop-http.log 2>&1 &
+          sleep 2
+          node tests/browser/smoke.mjs
+      - name: Guardar capturas e relatorio
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-results
+          path: test-results
+          if-no-files-found: ignore
