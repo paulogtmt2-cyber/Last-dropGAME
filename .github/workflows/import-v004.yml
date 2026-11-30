@@ -1,0 +1,48 @@
+name: Importar LAST DROP v0.0.4
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [last-drop-v0.0.4-completo.zip]
+permissions:
+  contents: write
+concurrency:
+  group: import-v004
+  cancel-in-progress: false
+jobs:
+  importar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validar pacote
+        run: |
+          echo 'b4a19d0e635c95e421fdf29b92a7a8fca9ea2dd8303d4e85d09b92c84680d1e6  last-drop-v0.0.4-completo.zip' | sha256sum -c -
+      - name: Preparar branch de integracao
+        run: |
+          git switch -c release/v0.0.4
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          from stat import S_ISLNK
+          root = Path.cwd().resolve()
+          with ZipFile('last-drop-v0.0.4-completo.zip') as archive:
+              for entry in archive.infolist():
+                  target = (root / entry.filename).resolve()
+                  if not target.is_relative_to(root) or '.git' in target.relative_to(root).parts or S_ISLNK(entry.external_attr >> 16):
+                      raise ValueError(entry.filename)
+              archive.extractall(root)
+          PY
+          rm last-drop-v0.0.4-completo.zip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Testes de codigo
+        run: npm test
+      - name: Publicar branch de integracao
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m "Import LAST DROP v0.0.4 tested package"
+          git push origin release/v0.0.4
